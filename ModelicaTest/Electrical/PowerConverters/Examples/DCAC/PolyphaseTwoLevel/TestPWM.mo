@@ -2,13 +2,19 @@ within ModelicaTest.Electrical.PowerConverters.Examples.DCAC.PolyphaseTwoLevel;
 model TestPWM "Test pwm result: rms of base harmonic"
   extends Modelica.Icons.Example;
   import Modelica.Constants.pi;
-  parameter SI.Voltage epsilon=VNom*0.005 "Comparison threshold";
+  parameter Real epsilon=0.005 "Comparison threshold";
   parameter SI.Voltage V_LL=400 "RMS line-to-line voltage";
   parameter SI.Voltage V_DC=sqrt(2)*V_LL "Ideal DC volatge";
   parameter SI.Voltage Vmax=2/3*V_DC*cos(pi/6) "Max. output voltage";
   parameter SI.Frequency f_sw=2000 "Switching frequency";
   parameter SI.Voltage VNom=Vmax/sqrt(2) "Nominal RMS output voltage";
+  parameter Real km(min=0, max=1)=1.0 "Modulation factor";
+  parameter SI.Voltage VRef=km*VNom "Reference voltage";
   parameter SI.Frequency fRef=50 "Reference frequency";
+  output Real ratio1=h01V1.y_rms/VNom
+    "Back-calculated modulation factor SVPWM";
+  output Real ratio2=h01V2.y_rms/VNom
+    "Back-calculated modulation factor IntersectivePWM (no over-modulation)";
   Modelica.Electrical.Analog.Sources.ConstantVoltage dcPos(V=V_DC/2)
     annotation (Placement(transformation(
         extent={{-10,-10},{10,10}},
@@ -38,9 +44,9 @@ model TestPWM "Test pwm result: rms of base harmonic"
         origin={40,80})));
   Modelica.Blocks.Math.Harmonic h01V1(f=fRef, k=1)
     annotation (Placement(transformation(extent={{70,70},{90,90}})));
-  Modelica.Blocks.Sources.Cosine cosine(amplitude=sqrt(2)*VNom, f=fRef)
+  Modelica.Blocks.Sources.Cosine cosine(amplitude=sqrt(2)*VRef, f=fRef)
     annotation (Placement(transformation(extent={{-60,10},{-40,30}})));
-  Modelica.Blocks.Sources.Sine sine(amplitude=sqrt(2)*VNom, f=fRef)
+  Modelica.Blocks.Sources.Sine sine(amplitude=sqrt(2)*VRef, f=fRef)
     annotation (Placement(transformation(extent={{-60,-30},{-40,-10}})));
   Modelica.Electrical.Polyphase.Basic.Star star1 annotation (Placement(
         transformation(
@@ -83,8 +89,8 @@ model TestPWM "Test pwm result: rms of base harmonic"
         origin={40,-20})));
 equation
   when terminal() then
-    assert(abs(h01V1.y_rms - VNom)<epsilon, "rms of svPWM wrong");
-    assert(abs(h01V2.y_rms - VNom*sqrt(3)/2)<epsilon, "rms of intersectivePWM wrong");
+    assert(abs(ratio1 - km)<epsilon, "rms of svPWM wrong");
+    assert(abs(ratio2 - km*sqrt(3)/2)<epsilon, "rms of intersectivePWM wrong");
   end when;
   connect(svPWM.fire_p, multiPhase2Level1.fire_p)
     annotation (Line(points={{-6,61},{-6,68}}, color={255,0,255}));
