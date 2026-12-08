@@ -5,9 +5,14 @@ block IntersectivePWM "Intersective PWM"
   constant Integer m=3 "Number of phases";
   parameter SI.Frequency f "Switching frequency";
   parameter SI.Time startTime=0 "Start time of PWM";
-  parameter Real uMax "Maximum amplitude of signal";
+  parameter Real uMax "Maximum amplitude of signal = half of DC voltage";
+  parameter Boolean overModulation=false "With or without overmodulation?";
   parameter PowerConverters.Types.ReferenceType refType=PowerConverters.Types.ReferenceType.Triangle3
     "Type of reference signal" annotation (Evaluate=true);
+protected
+  parameter Real cA=if overModulation then uMax else 2/3*uMax*2*sqrt(3)/2
+    "Amplitude of carrier";
+public
   Modelica.Blocks.Interfaces.RealInput u[2] "Reference space phasor"
     annotation (Placement(transformation(extent={{-140,-20},{-100,20}})));
   Modelica.Blocks.Interfaces.BooleanOutput fire_p[m] "Positive fire signal"
@@ -24,23 +29,25 @@ block IntersectivePWM "Intersective PWM"
         origin={-70,30})));
   Modelica.Blocks.Sources.SawTooth sawTooth[m](
     each final nperiod=-1,
-    each final amplitude=2*uMax,
-    each final offset=-uMax,
+    each final amplitude=2*cA,
+    each final offset=-cA,
     each final period=1/f,
     final startTime={startTime - 1.5/f + (if refType == ReferenceType.Sawtooth1
-         then 0 else k)/m/f for k in 0:m - 1})
+                  then
+              0 else k)/m/f for k in 0:m - 1})
          if (refType==ReferenceType.Sawtooth1 or refType==ReferenceType.Sawtooth3)
       annotation (Placement(transformation(extent={{-80,-10},{-60,10}})));
   Modelica.Blocks.Sources.Trapezoid trapezoid[m](
-    each final amplitude=2*uMax,
+    each final amplitude=2*cA,
     each final width=0,
     each final nperiod=-1,
-    each final offset=-uMax,
+    each final offset=-cA,
     each final rising=0.5/f,
     each final falling=0.5/f,
     each final period=1/f,
     final startTime={startTime - 1.25/f + (if refType == ReferenceType.Triangle1
-         then 0 else k)/m/f for k in 0:m - 1})
+                  then
+              0 else k)/m/f for k in 0:m - 1})
          if (refType==ReferenceType.Triangle1 or refType==ReferenceType.Triangle3)
       annotation (Placement(transformation(extent={{-80,-40},{-60,-20}})));
   Modelica.Blocks.Logical.GreaterEqual greaterEqual[m]
@@ -49,7 +56,8 @@ block IntersectivePWM "Intersective PWM"
     annotation (Placement(transformation(extent={{72,-70},{92,-50}})));
   Modelica.Blocks.Logical.Switch switch1[m]
     annotation (Placement(transformation(extent={{-10,-10},{10,10}})));
-  Modelica.Blocks.Sources.Constant const[m](each k=-uMax) annotation (Placement(
+  Modelica.Blocks.Sources.Constant const[m](each k=-2*cA)
+                                                        annotation (Placement(
         transformation(
         extent={{-10,-10},{10,10}},
         rotation=90,
@@ -113,5 +121,13 @@ The user can choose from 4 different reference signals:
 <li>Triangle1: triangle signal, same phase in all three phases</li>
 <li>Triangle3: triangle signal, phase shift between the three phases = period/3</li>
 </ul>
+<p>
+The user has the choice <code>overModulation = true or false</code>.<br>
+<code>overModulation = true</code> means that above the linear range up to modulation index <code>m=&radic;3/2</code> 
+the output voltage is reduced due to overmodulation.
+Function <a href=\"modelica://Modelica.Electrical.PowerConverters.DCAC.Control.reduction\">reduction</a> can be used to calculate the reduction factor.<br>
+<code>overModulation = false</code> remains in the linear range up to modulation index <code>m=1</code> but the output voltage achieved is by a factor 
+<code>&radic;3/2</code> reduced.
+</p>
 </html>"));
 end IntersectivePWM;

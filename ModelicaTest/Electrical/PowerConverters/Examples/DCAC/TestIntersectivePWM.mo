@@ -9,6 +9,7 @@ model TestIntersectivePWM "Test timing of intersectivePWM"
     f=10,
     startTime=tStart,
     uMax=1,
+    overModulation=true,
     refType=Modelica.Electrical.PowerConverters.Types.ReferenceType.Sawtooth3)
             annotation (Placement(transformation(extent={{-10,-10},{10,10}})));
   Modelica.Blocks.Sources.Cosine cosine(amplitude=1, f=1)

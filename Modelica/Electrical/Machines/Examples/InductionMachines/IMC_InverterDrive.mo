@@ -8,7 +8,7 @@ model IMC_InverterDrive
   parameter SI.Frequency fGrid=50 "Grid frequency";
   parameter SI.Voltage V_LL=400 "RMS line-to-line grid voltage";
   parameter SI.Voltage V_DC=sqrt(2)*V_LL*3/pi "DC voltage (six-pulse) w/o voltage drop";
-  parameter SI.Voltage V_max=2/3*V_DC*cos(pi/6) "Maximum space vector (incircle of hexagon)";
+  parameter SI.Voltage Vmax=2/3*V_DC*cos(pi/6) "Maximum space vector (incircle of hexagon)";
   parameter SI.Voltage VNominal=400 "Nominal RMS voltage per machine phase (D)";
   parameter SI.Frequency fNominal=50 "Nominal frequency of machine";
   parameter SI.Resistance RGrid=10e-3 "Grid choke resistance";
@@ -140,7 +140,7 @@ model IMC_InverterDrive
         origin={0,10})));
   PowerConverters.DCAC.Control.PWM pwm(
     pwmType=Modelica.Electrical.PowerConverters.Types.PWMType.SVPWM,
-    uMax=V_max,                                      f=fSwitch)
+    uMax=V_DC/2,                                     f=fSwitch)
     annotation (Placement(transformation(extent={{-10,-10},{10,10}},
         rotation=90,
         origin={0,40})));

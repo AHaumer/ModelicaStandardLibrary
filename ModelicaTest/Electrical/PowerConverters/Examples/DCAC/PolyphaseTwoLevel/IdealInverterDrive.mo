@@ -40,7 +40,8 @@ model IdealInverterDrive "Test of pulse width modulation methods"
     annotation (Placement(transformation(extent={{-40,0},{-20,20}})));
   Modelica.Electrical.PowerConverters.DCAC.Control.PWM pwm(
     pwmType=Modelica.Electrical.PowerConverters.Types.PWMType.SVPWM,
-    uMax=Vmax, f=f_sw)
+    uMax=V_DC/2,
+               f=f_sw)
     annotation (Placement(transformation(extent={{-10,-10},{10,10}},
         rotation=90,
         origin={0,30})));

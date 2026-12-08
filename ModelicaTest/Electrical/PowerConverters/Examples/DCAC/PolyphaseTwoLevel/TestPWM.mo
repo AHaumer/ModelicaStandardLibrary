@@ -2,6 +2,7 @@ within ModelicaTest.Electrical.PowerConverters.Examples.DCAC.PolyphaseTwoLevel;
 model TestPWM "Test pwm result: rms of base harmonic"
   extends Modelica.Icons.Example;
   import Modelica.Constants.pi;
+  import Modelica.Electrical.PowerConverters.DCAC.Control.reduction;
   parameter Real epsilon=0.005 "Comparison threshold";
   parameter SI.Voltage V_LL=400 "RMS line-to-line voltage";
   parameter SI.Voltage V_DC=sqrt(2)*V_LL "Ideal DC volatge";
@@ -11,6 +12,7 @@ model TestPWM "Test pwm result: rms of base harmonic"
   parameter Real km(min=0, max=1)=1.0 "Modulation factor";
   parameter SI.Voltage VRef=km*VNom "Reference voltage";
   parameter SI.Frequency fRef=50 "Reference frequency";
+  Real reductionFactor=if intersectivePWM.overModulation then reduction(km) else sqrt(3)/2;
   output Real ratio1=h01V1.y_rms/VNom
     "Back-calculated modulation factor SVPWM";
   output Real ratio2=h01V2.y_rms/VNom
@@ -66,10 +68,12 @@ model TestPWM "Test pwm result: rms of base harmonic"
   Modelica.Electrical.PowerConverters.DCAC.Polyphase2Level multiPhase2Level2
     annotation (Placement(transformation(extent={{-10,-70},{10,-90}})));
   Modelica.Electrical.PowerConverters.DCAC.Control.IntersectivePWM
-    intersectivePWM(uMax=Vmax, f=f_sw)
+    intersectivePWM(uMax=V_DC/2,
+                               f=f_sw,
+    overModulation=true)
     annotation (Placement(transformation(extent={{-10,10},{10,-10}},
         rotation=270,
-        origin={0,-50})));
+        origin={0,-48})));
   Modelica.Electrical.Polyphase.Sensors.VoltageSensor voltageSensor2
     annotation (Placement(transformation(
         extent={{-10,-10},{10,10}},
@@ -90,7 +94,7 @@ model TestPWM "Test pwm result: rms of base harmonic"
 equation
   when terminal() then
     assert(abs(ratio1 - km)<epsilon, "rms of svPWM wrong");
-    assert(abs(ratio2 - km*sqrt(3)/2)<epsilon, "rms of intersectivePWM wrong");
+    assert(abs(ratio2 - km*reductionFactor)<epsilon, "rms of intersectivePWM wrong");
   end when;
   connect(svPWM.fire_p, multiPhase2Level1.fire_p)
     annotation (Line(points={{-6,61},{-6,68}}, color={255,0,255}));
@@ -124,13 +128,14 @@ equation
   connect(dcPos.p, multiPhase2Level2.dc_p) annotation (Line(points={{-80,88},{-20,
           88},{-20,-86},{-10,-86}}, color={0,0,255}));
   connect(intersectivePWM.fire_p, multiPhase2Level2.fire_p)
-    annotation (Line(points={{-6,-61},{-6,-68}}, color={255,0,255}));
+    annotation (Line(points={{-6,-59},{-6,-68}}, color={255,0,255}));
   connect(intersectivePWM.fire_n, multiPhase2Level2.fire_n)
-    annotation (Line(points={{6,-61},{6,-68}}, color={255,0,255}));
+    annotation (Line(points={{6,-59},{6,-68}}, color={255,0,255}));
   connect(cosine.y, intersectivePWM.u[1])
-    annotation (Line(points={{-39,20},{0.5,20},{0.5,-38}}, color={0,0,127}));
-  connect(sine.y, intersectivePWM.u[2]) annotation (Line(points={{-39,-20},{-0.5,
-          -20},{-0.5,-38}}, color={0,0,127}));
+    annotation (Line(points={{-39,20},{0.5,20},{0.5,-36}}, color={0,0,127}));
+  connect(sine.y, intersectivePWM.u[2]) annotation (Line(points={{-39,-20},{
+          -0.5,-20},{-0.5,-36}},
+                            color={0,0,127}));
   connect(ground.p, resistor2.n)
     annotation (Line(points={{40,0},{40,-10}}, color={0,0,255}));
   connect(resistor2.p, star2.pin_n)

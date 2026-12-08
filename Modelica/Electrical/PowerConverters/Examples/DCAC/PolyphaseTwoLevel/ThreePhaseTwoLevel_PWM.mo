@@ -18,7 +18,8 @@ model ThreePhaseTwoLevel_PWM "Test of pulse width modulation methods"
     annotation (Placement(transformation(extent={{-30,-10},{-10,10}})));
   Modelica.Electrical.PowerConverters.DCAC.Control.PWM pwm(
     pwmType=Modelica.Electrical.PowerConverters.Types.PWMType.SVPWM,
-    uMax=Vmax, f=f_sw)
+    uMax=V_DC/2,
+               f=f_sw)
     annotation (Placement(transformation(extent={{-10,-10},{10,10}},
         rotation=90,
         origin={10,20})));

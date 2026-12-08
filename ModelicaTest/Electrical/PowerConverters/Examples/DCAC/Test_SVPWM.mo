@@ -57,8 +57,8 @@ equation
     preferredView = "info",
     Documentation(info="<html>
 <p>
-The space phasor rotatets once per seconf, startin at &pi;6, and is sampled 6 times per second, just in the middle of the sextant. 
-Converting the positive fire signal to a real (i.e. no.1 with weight 2<sup>o</sup>, no.2 with weight 2<sup>1</sup>, no.3 with weight 2<sup>2</sup>),
+The space phasor rotates once per second, starting at &pi;/6, and is sampled 6 times per second, just in the middle of the sextant. 
+Converting the positive fire signal to a real (i.e. no.1 with weight 2<sup>0</sup>, no.2 with weight 2<sup>1</sup>, no.3 with weight 2<sup>2</sup>),
  we should get the following sequence:<br>
 0-1-3-7-3-1-0<br>
 0-2-3-7-3-2-0<br>
