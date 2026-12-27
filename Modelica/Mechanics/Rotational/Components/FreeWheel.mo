@@ -7,6 +7,7 @@ model FreeWheel "Ideal freewheel"
   Boolean free(start=false) "Indicates freewheeling";
   parameter SI.RotationalDampingConstant residualFriction=1e-5 "Residual friction coefficient (free = true)";
   parameter SI.RotationalDampingConstant torqueTransmission=1e5 "Torque transmission coefficient (free = false)";
+  extends Modelica.Thermal.HeatTransfer.Interfaces.PartialElementaryConditionalHeatPortWithoutT;
 
 protected
   Real s(start=0, final unit="1") "Auxilliary variable";
@@ -18,6 +19,7 @@ equation
   free = w_rel >= 0;
   w_rel = s*(if free then unitAngularVelocity else unitTorque/torqueTransmission);
   tau   = s*(if free then unitAngularVelocity*residualFriction else unitTorque);
+  lossPower = tau*w_rel;
   annotation (
     Icon(graphics={
         Rectangle(
@@ -51,7 +53,12 @@ equation
           fillPattern=FillPattern.Solid),
         Text(extent={{-152,60},{148,100}},
           textString="%name",
-          textColor={0,0,255})}),
+          textColor={0,0,255}),
+        Line(
+          visible=useHeatPort,
+          points={{-100,-100},{-100,-80},{-20,-80},{-20,-60}},
+          color={191,0,0},
+          pattern=LinePattern.Dot)}),
     Documentation(info="<html>
 <p>
 An idealized model of a&nbsp;freewheel. Compared to
