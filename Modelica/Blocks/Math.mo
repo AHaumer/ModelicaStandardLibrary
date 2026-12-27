@@ -1937,6 +1937,12 @@ Otherwise the input angle <code>u</code> is wrapped to the <a href=\"https://en.
       "Derivative of angle y"
       annotation (Placement(transformation(extent={{100,-70},{120,-50}})));
     parameter Modelica.Units.SI.Time Ti=1e-6 "Integral time constant of controller";
+    parameter Boolean use_y_start=false
+      "= true, if y starts at the angle equivalent to u which is closest to y_start"
+      annotation (Evaluate=true, choices(checkBox=true), Dialog(group="Initialization"));
+    parameter Modelica.Units.SI.Angle y_start=0
+      "Desired start value of y (determines the multiple of 2*pi)"
+      annotation (Dialog(group="Initialization", enable=use_y_start));
     Modelica.Blocks.Math.Cos cos1
       annotation (Placement(transformation(extent={{-70,-30},{-50,-10}})));
     Modelica.Blocks.Math.Sin sin1
@@ -1950,7 +1956,8 @@ Otherwise the input angle <code>u</code> is wrapped to the <a href=\"https://en.
     Modelica.Blocks.Math.Gain gain(k=1/Ti)
       annotation (Placement(transformation(extent={{0,-10},{20,10}})));
   initial equation
-    integralController.y = u;
+    integralController.y = if use_y_start then
+      y_start + Modelica.Math.wrapAngle(u - y_start) else u;
   equation
     connect(u, sin1.u) annotation (Line(points={{-120,0},{-80,0},{-80,20},{-72,20}},
           color={0,0,127}));
@@ -2024,6 +2031,20 @@ determined as:
 <p>
 The derivative of the output&nbsp;<code>y</code> is the angular velocity&nbsp;<code>der_y</code>,
 provided as an output signal as well.
+</p>
+<h4>Initialization</h4>
+<p>
+The number of turns cannot be determined from a wrapped input angle&nbsp;<code>u</code>.
+Therefore, the start value of the output&nbsp;<code>y</code> can be chosen:
+</p>
+<ul>
+<li><code>use_y_start = false</code> (default): <code>y</code> starts at <code>u</code>.</li>
+<li><code>use_y_start = true</code>: <code>y</code> starts at the angle
+<code>u&nbsp;+&nbsp;k*2&pi;</code> (with integer <code>k</code>) which is closest to <code>y_start</code>.</li>
+</ul>
+<p>
+In both cases <code>y</code> is consistent with <code>u</code> at the start,
+so <code>der_y</code> does not show an initial peak, even if <code>y_start</code> is not exact.
 </p>
 </html>"));
   end UnwrapAngle;
