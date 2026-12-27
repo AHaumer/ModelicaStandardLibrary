@@ -64,7 +64,7 @@ equation
 An idealized model of a&nbsp;freewheel. Compared to
 <a href=\"modelica://Modelica.Mechanics.Rotational.Components.OneWayClutch\">OneWayClutch</a>
 it is modeled in a&nbsp;simplified way referring to
-<a href=\"Modelica.Electrical.Analog.Ideal.IdealDiode\">an&nbsp;idealized
+<a href=\"modelica://Modelica.Electrical.Analog.Ideal.IdealDiode\">an&nbsp;idealized
 model of electrical diode</a>.
 This means in particular that there exist two cases indicated
 by the variable <code>free</code> and distinguished as follows.
